@@ -75,25 +75,62 @@ type UserStore = {
 export const useUserStore = create<UserStore>((set, get) => ({
   user: null,
   loading: true,
-
   initAuthListener: () => {
-    onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        const snap = await getDoc(doc(db, "users", u.uid));
+    // ensure loading true while we determine state
+    set({ loading: true });
 
-        if (snap.exists()) {
-          await get().loadUserDoc(u.uid);
+    onAuthStateChanged(auth, async (fbUser) => {
+      try {
+        if (fbUser) {
+          // If firebase user exists, load the user doc (this will set user and loading=false)
+          await get().loadUserDoc(fbUser.uid);
         } else {
-          await signOut(auth);
-
+          // no firebase user -> clear store
           set({ user: null, loading: false });
         }
-      } else {
+      } catch (err) {
+        console.error("initAuthListener error:", err);
         set({ user: null, loading: false });
       }
     });
   },
 
+  loadUserDoc: async (uid) => {
+    const docRef = doc(db, "users", uid);
+
+    try {
+      const snap = await getDoc(docRef);
+
+      if (snap.exists()) {
+        const data = snap.data() as UserData;
+        set({ user: { ...data, id: uid }, loading: false });
+        return true;
+      } else {
+        // Create minimal user doc if missing
+        const firebaseUser = auth.currentUser;
+        const userDoc = {
+          id: uid,
+          email: firebaseUser?.email || "",
+          username: "",
+          createdAt: serverTimestamp(),
+          profilePic: "",
+          cart: [],
+          wishlist: [],
+          orders: [],
+          address: "",
+          phoneNumber: "",
+        };
+        await setDoc(docRef, userDoc);
+        // Convert createdAt serverTimestamp to a placeholder Date or keep as serverTimestamp reference — here set to Date for UI
+        set({ user: { ...userDoc, createdAt: new Date() } as UserData, loading: false });
+        return true;
+      }
+    } catch (error) {
+      console.error("loadUserDoc error:", error);
+      set({ user: null, loading: false });
+      return false;
+    }
+  },
   signUp: async (email, password, username) => {
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const uid = cred.user.uid;
@@ -121,32 +158,6 @@ export const useUserStore = create<UserStore>((set, get) => ({
   signOutUser: async () => {
     await signOut(auth);
     set({ user: null });
-  },
-
-  loadUserDoc: async (uid) => {
-    set({ loading: true });
-    const docRef = doc(db, "users", uid);
-    const snap = await getDoc(docRef);
-    if (snap.exists()) {
-      const data = snap.data() as UserData;
-      set({ user: { ...data, id: uid }, loading: false });
-    } else {
-      const u = auth.currentUser;
-      const userDoc = {
-        id: uid,
-        email: u?.email || "",
-        username: "",
-        createdAt: serverTimestamp(),
-        profilePic: "",
-        cart: [],
-        wishlist: [],
-        orders: [],
-        address: "",
-        phoneNumber: "",
-      };
-      await setDoc(docRef, userDoc);
-      set({ user: userDoc as any, loading: false });
-    }
   },
 
   addToCart: async (productId, qty = 1) => {

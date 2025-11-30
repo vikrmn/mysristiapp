@@ -105,16 +105,26 @@ export default function ProductPage() {
   const [hasReviewed, setHasReviewed] = useState(false);
 
   const handleAddToCart = async () => {
-    if (!product?.id) {
-      Alert.alert("Error", "Product not found!");
-      return;
+    if(!user){
+      //Alert.alert("please SignIn or SignUp for Add to Carts");
+       try {
+            router.replace("/(auth)/welcome");
+          } catch (err) {
+            console.log("Error signing out:", err);
+          }
     }
-
-    try {
-      await addToCart(product.id);
-      Alert.alert("Success", "Added to Cart!");
-    } catch (error) {
-      Alert.alert("Error", (error as Error).message);
+    else{
+      if(!product?.id) {
+        Alert.alert("Error", "Product not found!");
+        return;
+      }
+      try {
+        await addToCart(product.id);
+        Alert.alert("Success", "Added to Cart!");
+      } catch (error) {
+        Alert.alert("Error", (error as Error).message);
+      }
+      
     }
   };
 
@@ -246,7 +256,14 @@ export default function ProductPage() {
               <View>
                 <AnimatedHeart
                   isWishlisted={isWishlisted}
-                  onPress={() => toggleWishlist(product.id)}
+                  onPress={() => {
+                    if(!user){
+                      Alert.alert("please SignIn or SignUp for add products for wishlist");
+                    }
+                    else{
+                      toggleWishlist(product.id);
+                    }
+                  }}
                 />
                 <Text style={styles.wishlistTxt}>
                   {isWishlisted ? "Wish List" : "Add To Wish List"}
@@ -257,8 +274,21 @@ export default function ProductPage() {
 
           <Pressable
             style={({ pressed }) => ButtonClickAnimation({ pressed })}
-            onPress={() =>
-              router.push(`/orderSummary?from=product-${product.id}`)
+            onPress={() =>{
+              
+              if(!user){
+                //Alert.alert("please SignIn or SignUp to Buy Products");
+                 try {
+                    router.replace("/(auth)/welcome");
+                  } catch (err) {
+                    console.log("Error :", err);
+                  }
+              }
+              else{
+                router.push(`/orderSummary?from=product-${product.id}`);
+              }
+
+            }
             }
           >
             <Text style={styles.loginBtnText}>Buy</Text>

@@ -97,6 +97,13 @@ const handleDeleteAccount = () => {
       console.log("Error signing out:", err);
     }
   };
+  const handleSignIn = async () => {
+    try {
+      router.replace("/(auth)/welcome");
+    } catch (err) {
+      console.log("Error signing out:", err);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -171,6 +178,12 @@ const handleDeleteAccount = () => {
             <Ionicons name="trash-outline" size={18} color="#fff" />
             <Text style={styles.signOutText}>Delete Account</Text>
           </Pressable>
+
+           <Pressable style={styles.signInButton} onPress={handleSignIn}> 
+            <Ionicons name="log-in-outline" size={18} color="#fff" />
+            <Text style={styles.signOutText}>Sign In</Text>
+          </Pressable>
+
           <Pressable style={styles.signOutButton} onPress={handleSignOut}>
             <Ionicons name="log-out-outline" size={18} color="#fff" />
             <Text style={styles.signOutText}>Sign Out</Text>
@@ -278,6 +291,15 @@ const styles = StyleSheet.create({
   signOutButton: {
     marginTop: 16,
     backgroundColor: "#4CAF50",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  signInButton: {
+    marginTop: 16,
+    backgroundColor: "#c0653fff",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
