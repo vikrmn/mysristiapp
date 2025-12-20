@@ -15,6 +15,9 @@ import {
   Poppins_500Medium,
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
+
+import { Linking } from 'react-native';
+
 import { useRouter } from "expo-router";
 import { MotiView } from "moti";
 import { Easing } from "react-native-reanimated";
@@ -109,7 +112,11 @@ export default function WelcomePage() {
           <Text style={styles.signupbtnText}>Login</Text>
         </Pressable>
         <Text style={styles.terms}>
-          By continuing, you agree to our Terms & Privacy Policy.
+          By continuing, you agree to our 
+          <Text style={{color: 'blue'}}
+      onPress={() => Linking.openURL('https://sristienterprises.netlify.app/')}>
+   {" "}Terms & Privacy Policy
+</Text>.
         </Text>
       </MotiView>
       <Text style={styles.copyrightText}>

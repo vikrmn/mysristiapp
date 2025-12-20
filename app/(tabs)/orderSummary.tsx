@@ -24,10 +24,10 @@ export default function OrderSummary() {
   const { from } = useLocalSearchParams();
   
   const RAZORPAY_KEY_ID = "rzp_test_Rhe9G1zfMPJj7l"; 
-const [address1, setAddress1] = useState("");
-const [city, setCity] = useState("");
-const [state, setState] = useState("");
-const [pin, setPin] = useState("");
+const [address1, setAddress1] = useState(user?.address?.address1 || "");
+const [city, setCity] = useState(user?.address?.city || "");
+const [state, setState] = useState(user?.address?.state || "");
+const [pin, setPin] = useState(user?.address?.pin || "");
 const [phone, setPhone] = useState(user?.phoneNumber || "");
 
 const fullAddress = `${address1}, ${city}, ${state} - ${pin}`;
@@ -113,7 +113,7 @@ const createOrder = async (amount:any) => {
       `Payment ID: ${data.razorpay_payment_id}`
     );
 
-    await placeOrder(items, totalCost, "Razorpay", fullAddress, phone);
+    await placeOrder(items, totalCost, "Razorpay", fullAddress, phone,data.razorpay_payment_id);
     router.push("/(tabs)/orderPlaced");
 
   } catch (error:any) {

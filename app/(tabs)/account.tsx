@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
+import { Linking } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import { useUserStore } from "../../store/useUserStore";
 import { useRouter } from "expo-router";
@@ -239,7 +240,16 @@ const handleDeleteAccount = () => {
             Delete Account
           </Text>
         </View>
-
+ <View style={{alignItems:'center', justifyContent:'space-evenly', display:'flex', flexDirection:'row'}}>
+  <Text style={{color: 'blue', fontSize:10,marginTop:10}}
+              onPress={() => Linking.openURL('https://sristienterprises.netlify.app/')}>
+           {" "}Terms & Privacy Policy
+        </Text>
+        <Text style={{color: 'blue',fontSize:10, marginTop:10}}
+              onPress={() => Linking.openURL('https://sristienterprises-refund-cancellation.netlify.app/')}>
+           {" "}Cancellation & Refund Policy
+        </Text>
+ </View>
         {isSaved && (
           <View style={styles.savedNote}>
             <Ionicons
@@ -250,6 +260,7 @@ const handleDeleteAccount = () => {
             <Text style={styles.savedText}>Profile saved</Text>
           </View>
         )}
+       
       </ScrollView>
       <Text style={styles.watermark}>Made By <Text style={{fontWeight:'bold'}}>Estrix Technologies</Text></Text>
     </View>

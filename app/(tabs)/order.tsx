@@ -7,6 +7,7 @@ import { MotiView } from "moti";
 import { Feather } from "@expo/vector-icons";
 import { useUserStore } from "../../store/useUserStore";
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import { Linking } from 'react-native';
 
 const PRIMARY_COLOR = "#34C759";
 const SUCCESS_COLOR = "#34C759"; 
@@ -125,16 +126,24 @@ export default function OrderDetail() {
 >
   <Text
     style={{
-      fontSize: 18,
+      fontSize: 15,
       color: PRIMARY_COLOR,
       marginBottom: 10,
-      textAlign: "center",
       fontWeight:700
     }}
   >
-    Order ID: {order.id.substring(0, 8).toUpperCase()}
+    Order ID: <Text style={{ color: TEXT_COLOR_MEDIUM, fontWeight:400}}>{order.id.substring(0, 8).toUpperCase()}{"..."}</Text>
   </Text>
-
+{order.razorpayPaymentId && (
+    <Text style={{
+      fontSize: 15,
+      color: PRIMARY_COLOR,
+      marginBottom: 10,
+      fontWeight: 700
+    }}>
+      Transaction ID: <Text style={{ color: TEXT_COLOR_MEDIUM, fontWeight:400}}>{order.razorpayPaymentId}</Text>
+    </Text>
+  )}
   {order.items.map((product: any, index: number) => (
     <View
       key={index}
@@ -301,7 +310,10 @@ export default function OrderDetail() {
     Cancel Order
   </Text>
 </Pressable>
-
+<Text style={{color: 'blue',fontSize:10, marginTop:5, marginLeft:'auto', marginRight:'auto'}}
+              onPress={() => Linking.openURL('https://sristienterprises-refund-cancellation.netlify.app/')}>
+           {" "}Cancellation & Refund Policy
+        </Text>
     </ScrollView>
   );
 }

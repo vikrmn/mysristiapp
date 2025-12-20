@@ -73,7 +73,8 @@ type UserStore = {
   totalCost: number,
   paymentMethod: string,
   address: string,       
-  phoneNumber: string
+  phoneNumber: string,
+  razorpayPaymentId?: string
 ) => Promise<void>;
 
 
@@ -255,20 +256,21 @@ export const useUserStore = create<UserStore>((set, get) => ({
     }
   },
 
-  placeOrder: async (items, totalCost, paymentMethod, address, phoneNumber) => {
+  placeOrder: async (items, totalCost, paymentMethod, address, phoneNumber,razorpayPaymentId) => {
     const user = get().user;
     if (!user) throw new Error("Not signed in");
 
     const orderData = {
-      userId: user.id,
-      items,
-      totalCost,
-      paymentMethod,
-      address,
-      phoneNumber,
-      createdAt: serverTimestamp(),
-      status: "Placed",
-    };
+    userId: user.id,
+    items,
+    totalCost,
+    paymentMethod,
+    address,
+    phoneNumber,
+    createdAt: serverTimestamp(),
+    status: "Placed",
+    razorpayPaymentId: razorpayPaymentId || null, 
+  };
 
     const orderRef = await addDoc(collection(db, "orders"), orderData);
     const userRef = doc(db, "users", user.id);
