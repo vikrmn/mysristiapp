@@ -31,8 +31,16 @@ export type Order = {
   status: string;
   paymentMethod: string;
   createdAt?: any;
-  address: string;
+  address: string;        
   phoneNumber: string;
+};
+
+
+type Address = {
+  address1?: string;
+  city?: string;
+  state?: string;
+  pin?: string;
 };
 
 type UserData = {
@@ -44,7 +52,7 @@ type UserData = {
   cart?: CartItem[];
   wishlist?: string[];
   orders?: string[];
-  address?: string;
+  address?: Address;
   phoneNumber?: string;
 };
 
@@ -61,13 +69,19 @@ type UserStore = {
   updateCartQty: (productId: string, qty: number) => Promise<void>;
   toggleWishlist: (productId: string) => Promise<void>;
   placeOrder: (
-    items: CartItem[],
-    totalCost: number,
-    paymentMethod: string,
-    address: string,
-    phoneNumber: string
-  ) => Promise<void>;
-  updateContactInfo: (address?: string, phoneNumber?: string) => Promise<void>;
+  items: CartItem[],
+  totalCost: number,
+  paymentMethod: string,
+  address: string,       
+  phoneNumber: string
+) => Promise<void>;
+
+
+  updateContactInfo: (
+  addressData: Address,
+  phoneNumber?: string
+) => Promise<void>;
+
   updateUserName: (updatedName: string) => Promise<void>;
   deleteUser: () => Promise<void>;
 };
@@ -76,13 +90,12 @@ export const useUserStore = create<UserStore>((set, get) => ({
   user: null,
   loading: true,
   initAuthListener: () => {
-    // ensure loading true while we determine state
+    
     set({ loading: true });
 
     onAuthStateChanged(auth, async (fbUser) => {
       try {
         if (fbUser) {
-          // If firebase user exists, load the user doc (this will set user and loading=false)
           await get().loadUserDoc(fbUser.uid);
         } else {
           // no firebase user -> clear store
@@ -106,22 +119,26 @@ export const useUserStore = create<UserStore>((set, get) => ({
         set({ user: { ...data, id: uid }, loading: false });
         return true;
       } else {
-        // Create minimal user doc if missing
         const firebaseUser = auth.currentUser;
         const userDoc = {
-          id: uid,
-          email: firebaseUser?.email || "",
-          username: "",
-          createdAt: serverTimestamp(),
-          profilePic: "",
-          cart: [],
-          wishlist: [],
-          orders: [],
-          address: "",
-          phoneNumber: "",
-        };
+  id: uid,
+  email: firebaseUser?.email || "",
+  username: "",
+  createdAt: serverTimestamp(),
+  profilePic: "",
+  cart: [],
+  wishlist: [],
+  orders: [],
+  address: {
+    address1: "",
+    city: "",
+    state: "",
+    pin: "",
+  },
+  phoneNumber: "",
+};
+
         await setDoc(docRef, userDoc);
-        // Convert createdAt serverTimestamp to a placeholder Date or keep as serverTimestamp reference — here set to Date for UI
         set({ user: { ...userDoc, createdAt: new Date() } as UserData, loading: false });
         return true;
       }
@@ -135,17 +152,23 @@ export const useUserStore = create<UserStore>((set, get) => ({
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const uid = cred.user.uid;
     const userDoc = {
-      id: uid,
-      email,
-      username: username,
-      createdAt: serverTimestamp(),
-      profilePic: "",
-      cart: [],
-      wishlist: [],
-      orders: [],
-      address: "",
-      phoneNumber: "",
-    };
+  id: uid,
+  email,
+  username: username,
+  createdAt: serverTimestamp(),
+  profilePic: "",
+  cart: [],
+  wishlist: [],
+  orders: [],
+  address: {
+    address1: "",
+    city: "",
+    state: "",
+    pin: "",
+  },
+  phoneNumber: "",
+};
+
     await setDoc(doc(db, "users", uid), userDoc);
     set({ user: { ...userDoc, createdAt: new Date() }, loading: false });
   },
@@ -253,20 +276,20 @@ export const useUserStore = create<UserStore>((set, get) => ({
     await get().loadUserDoc(user.id);
   },
 
-  updateContactInfo: async (address?: string, phoneNumber?: string) => {
-    const user = get().user;
-    if (!user) throw new Error("Not signed in");
+  updateContactInfo: async (addressData, phone) => {
+  const userRef = doc(db, "users", auth.currentUser.uid);
 
-    const uid = user.id;
-    const docRef = doc(db, "users", uid);
-
-    const updateData: Partial<UserData> = {};
-    if (address !== undefined) updateData.address = address;
-    if (phoneNumber !== undefined) updateData.phoneNumber = phoneNumber;
-
-    await updateDoc(docRef, updateData);
-    set({ user: { ...user, ...updateData } });
-  },
+  await updateDoc(userRef, {
+    phoneNumber: phone,
+    address: {
+      address1: addressData?.address1,
+      city: addressData?.city,
+      state: addressData?.state,
+      pin: addressData?.pin,
+    },
+  });
+}
+,
 
   updateUserName: async (updatedName: string) => {
     const user = get().user;

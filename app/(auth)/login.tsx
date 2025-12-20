@@ -107,7 +107,7 @@ export default function Login() {
               autoCapitalize="none"
               value={email}
               onChangeText={setEmail}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
             <TextInput
               placeholder="Password"
@@ -115,7 +115,7 @@ export default function Login() {
               secureTextEntry
               value={password}
               onChangeText={setPassword}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
 
             <Pressable onPress={handleLogin} style={ButtonClickAnimation}>
@@ -166,6 +166,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     marginBottom: 20,
+    color:"#000"
   },
   logo: {
     width: 200,

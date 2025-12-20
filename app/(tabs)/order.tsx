@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { View, Text, Image, ScrollView } from "react-native";
-import { useLocalSearchParams } from "expo-router";
-import { doc, getDoc } from "firebase/firestore";
+import { View, Text, Image, ScrollView, Pressable , Alert} from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { doc, getDoc, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
 import { MotiView } from "moti";
 import { Feather } from "@expo/vector-icons";
 import { useUserStore } from "../../store/useUserStore";
-
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
 const PRIMARY_COLOR = "#34C759";
 const SUCCESS_COLOR = "#34C759"; 
@@ -27,7 +27,17 @@ export default function OrderDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [order, setOrder] = useState<any>(null);
   const { user } = useUserStore();
-    
+    const fullAddress = user?.address
+  ? [
+      user.address.address1,
+      user.address.city,
+      user.address.state,
+      user.address.pin && `PIN - ${user.address.pin}`,
+    ]
+      .filter(Boolean)
+      .join(", ")
+  : null;
+
   useEffect(() => {
     const loadOrder = async () => {
       const orderSnap = await getDoc(doc(db, "orders", id));
@@ -56,6 +66,46 @@ export default function OrderDetail() {
     );
 
   const currentStageIndex = stages.findIndex((s) => s.key.toLowerCase() === order.status.toLowerCase());
+  const handleCancel = async () => {
+  
+  if (currentStageIndex === 0 || currentStageIndex === 1) {
+    
+    Alert.alert(
+      "Cancel Order",
+      "Are you sure you want to cancel this order?",
+      [
+        { text: "No", style: "cancel" },
+        {
+          text: "Yes",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await updateDoc(doc(db, "orders", order.id), {
+                status: "cancelled",
+                cancelledAt: new Date(),
+              });
+
+              setOrder((prev: any) => ({
+                ...prev,
+                status: "cancelled",
+              }));
+
+              Alert.alert("Success", "Order cancelled successfully");
+              router.push("/(tabs)/orders");
+            } catch (err) {
+              Alert.alert("Error", "Failed to cancel order");
+            }
+          },
+        },
+      ]
+    );
+  } else {
+    Alert.alert(
+      "Cannot Cancel",
+      "Order is already shipped. Please contact sristienterprises2025@gmail.com for further assistance."
+    );
+  }
+};
 
   return (
     <ScrollView
@@ -225,10 +275,33 @@ export default function OrderDetail() {
         <Text style={{ fontWeight: 700, fontSize: 18, marginBottom: 10, color: PRIMARY_COLOR }}>
         Delivery Address
         </Text>
-        <Text style={{ color: TEXT_COLOR_DARK, fontSize: 15, lineHeight: 22,  }}>
-          {user?.address || "No delivery address provided in user data."}
-        </Text>
+        <Text style={{ color: TEXT_COLOR_DARK, fontSize: 15, lineHeight: 22 }}>
+  {fullAddress || "No delivery address provided in user data."}
+</Text>
+
       </View>
+     <Pressable
+  onPress={handleCancel}
+  android_ripple={{ color: "#e53935" }}
+  style={({ pressed }) => ({
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    width: "100%",
+    backgroundColor: pressed ? "#ffd6d6" : "#ffeaea",
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#e53935",
+  })}
+>
+  <MaterialCommunityIcons name="delete-outline" size={20} color="#e53935" />
+  <Text style={{ fontSize: 15, fontWeight: "600", color: "#e53935" }}>
+    Cancel Order
+  </Text>
+</Pressable>
+
     </ScrollView>
   );
 }

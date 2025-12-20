@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-
+import { Redirect } from "expo-router";
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useProductStore } from "../../store/useProductStore";
 import { useBannerStore } from "@/store/useBannerStore";
-
+import { useUserStore } from "../../store/useUserStore";
 const { width } = Dimensions.get("window");
 
 export default function HomePage() {
@@ -23,6 +23,7 @@ export default function HomePage() {
   const [index, setIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
   const { posters, fetchPosters } = useBannerStore();
+  const {user} = useUserStore();
   useEffect(() => {
     fetchPosters();
   }, []);
@@ -42,7 +43,8 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [index]);
 
-  return (
+  if(user!=null){
+    return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View style={styles.carouselContainer}>
         <FlatList
@@ -98,6 +100,9 @@ export default function HomePage() {
       </View>
     </ScrollView>
   );
+  }else{
+    return <Redirect href="/(auth)/welcome" />;
+  }
 }
 
 const styles = StyleSheet.create({

@@ -24,9 +24,15 @@ export default function OrderSummary() {
   const { from } = useLocalSearchParams();
   
   const RAZORPAY_KEY_ID = "rzp_test_Rhe9G1zfMPJj7l"; 
+const [address1, setAddress1] = useState("");
+const [city, setCity] = useState("");
+const [state, setState] = useState("");
+const [pin, setPin] = useState("");
+const [phone, setPhone] = useState(user?.phoneNumber || "");
 
-  const [address, setAddress] = useState(user?.address || "");
-  const [phone, setPhone] = useState(user?.phoneNumber || "");
+const fullAddress = `${address1}, ${city}, ${state} - ${pin}`;
+
+
   const [paymentMethod, setPaymentMethod] = useState("COD"); 
 
   const items = useMemo(() => {
@@ -107,7 +113,7 @@ const createOrder = async (amount:any) => {
       `Payment ID: ${data.razorpay_payment_id}`
     );
 
-    await placeOrder(items, totalCost, "Razorpay", address, phone);
+    await placeOrder(items, totalCost, "Razorpay", fullAddress, phone);
     router.push("/(tabs)/orderPlaced");
 
   } catch (error:any) {
@@ -120,25 +126,43 @@ const createOrder = async (amount:any) => {
 
 
 
-  const handleBuy = async () => {
-    if (!address.trim() || !phone.trim()) {
-      Alert.alert("Error", "Please enter address and phone number.");
-      return;
-    }
-    
-    await updateContactInfo(address, phone);
+ const handleBuy = async () => {
+  if (!address1 || !city || !state || !pin || !phone.trim()) {
+    Alert.alert("Error", "Please fill all address fields and phone number.");
+    return;
+  }
 
-    if (paymentMethod === "COD") {
-      try {
-        await placeOrder(items, totalCost, "COD", address, phone);
-        router.push("/(tabs)/orderPlaced");
-      } catch (err: any) {
-        Alert.alert("Error", err.message);
-      }
-    } else if (paymentMethod === "Razorpay") {
-      await openRazorpay(totalCost);
+  
+  await updateContactInfo(
+    {
+      address1,
+      city,
+      state,
+      pin,
+    },
+    phone.trim()
+  );
+
+  
+  if (paymentMethod === "COD") {
+    try {
+      await placeOrder(
+        items,
+        totalCost,
+        "COD",
+        fullAddress,
+        phone.trim()
+      );
+
+      router.push("/(tabs)/orderPlaced");
+    } catch (err: any) {
+      Alert.alert("Error", err.message);
     }
-  };
+  } else if (paymentMethod === "Razorpay") {
+    await openRazorpay(totalCost);
+  }
+};
+
 
   const paymentOptions = ["COD", "Razorpay"]; 
   
@@ -178,14 +202,39 @@ const createOrder = async (amount:any) => {
 
     <Text style={styles.total}>Total: ₹{totalCost}</Text>
 
-    <Text style={styles.label}>Address:</Text>
-    <TextInput
-      style={styles.input}
-      value={address}
-      onChangeText={setAddress}
-      placeholder="Enter delivery address"
-      multiline
-    />
+    <Text style={styles.label}>Address Line</Text>
+<TextInput
+  style={styles.input}
+  placeholder="House No / Street"
+  value={address1}
+  onChangeText={setAddress1}
+/>
+
+<Text style={styles.label}>City</Text>
+<TextInput
+  style={styles.input}
+  placeholder="City"
+  value={city}
+  onChangeText={setCity}
+/>
+
+<Text style={styles.label}>State</Text>
+<TextInput
+  style={styles.input}
+  placeholder="State"
+  value={state}
+  onChangeText={setState}
+/>
+
+<Text style={styles.label}>PIN Code</Text>
+<TextInput
+  style={styles.input}
+  placeholder="PIN Code"
+  keyboardType="number-pad"
+  value={pin}
+  onChangeText={setPin}
+/>
+
 
     <Text style={styles.label}>Phone Number:</Text>
     <TextInput

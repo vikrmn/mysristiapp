@@ -54,35 +54,35 @@ export default function Signup() {
   const [retype, setRetype] = useState("");
   const [loading, setLoading] = useState(false);
   const handleSignup = async () => {
-    if (!email || !password || !retype) {
-      Alert.alert("Error", "Please fill all fields.");
-      return;
-    }
-    if (password !== retype) {
-      Alert.alert("Error", "Passwords do not match.");
-      return;
-    }
+  if (!email || !password || !retype || !username) {
+    Alert.alert("Error", "Please fill all fields.");
+    return;
+  }
 
-    try {
-      setLoading(true);
-      await signUp(email, password, username);
+  if (password !== retype) {
+    Alert.alert("Error", "Passwords do not match.");
+    return;
+  }
 
-      setEmail("");
-      setPassword("");
-      setRetype("");
-      setusername("");
-      setLoading(false);
-      Alert.alert(
-      "Account created successfully!",
-      "Verify your email in accounts tab before proceeding",
-      [{ text: "OK", onPress: () => router.replace("/(tabs)") }]
-    );
+  try {
+    setLoading(true);
+    router.push({pathname: "/send-otp",
+      params: {
+      email,
+      password,
+      username,
+    },}
       
-    } catch (error: any) {
-      setLoading(false);
-      Alert.alert("Signup failed", error.message);
-    } 
-  };
+    );
+
+    setLoading(false);
+
+  } catch (error: any) {
+    setLoading(false);
+    Alert.alert("Error", "Failed to continue");
+  }
+};
+
 
   return (
     <KeyboardAvoidingView
@@ -131,7 +131,7 @@ export default function Signup() {
               autoCapitalize="none"
               value={username}
               onChangeText={setusername}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
             <TextInput
               placeholder="Email"
@@ -140,7 +140,7 @@ export default function Signup() {
               autoCapitalize="none"
               value={email}
               onChangeText={setEmail}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
             <TextInput
               placeholder="Password"
@@ -148,7 +148,7 @@ export default function Signup() {
               secureTextEntry
               value={password}
               onChangeText={setPassword}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
             <TextInput
               placeholder="Retype Password"
@@ -156,7 +156,7 @@ export default function Signup() {
               secureTextEntry
               value={retype}
               onChangeText={setRetype}
-              placeholderTextColor={"#333"}
+              placeholderTextColor={"#818181ff"}
             />
 
             <Pressable style={ButtonClickAnimation} onPress={handleSignup}>
@@ -209,6 +209,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
     marginBottom: 20,
+    color:"#000"
+    
   },
   logo: {
     width: 200,

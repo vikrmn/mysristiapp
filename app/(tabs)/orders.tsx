@@ -39,8 +39,19 @@ export default function OrdersPage() {
 
   const filteredOrders = orders.filter((o) => {
   const status = o.status?.toLowerCase().trim();
-  return selectedTab === "pending" ? status !== "delivered" : status === "delivered";
+  
+
+  if (selectedTab === "pending") {
+    return status !== "delivered" && status !== "cancelled";
+  }
+
+  if (selectedTab === "completed") {
+    return status === "delivered";
+  }
+
+  return false;
 });
+
 
 
   const renderOrder = ({ item }: { item: any }) => {

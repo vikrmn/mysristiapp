@@ -19,19 +19,28 @@ export default function Account() {
     useUserStore();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
+  const [address1,setAddress1]=useState(""); 
+  const [city,setCity]=useState("");
+  const [state,setState]=useState("");
+  const [pin,setPin]=useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const email = user?.email;
   const router = useRouter();
   useEffect(() => {
-    if (user) {
-      setName(user.username || "");
-      setPhone(user.phoneNumber || "");
-      setAddress(user.address || "");
-      setIsSaved(true);
-    }
-  }, [user]);
+  if (user) {
+    setName(user.username || "");
+    setPhone(user.phoneNumber || "");
+
+    setAddress1(user.address?.address1 || "");
+    setCity(user.address?.city || "");
+    setState(user.address?.state || "");
+    setPin(user.address?.pin || "");
+
+    setIsSaved(true);
+  }
+}, [user]);
+
 const handleDeleteAccount = () => {
     Alert.alert(
       "Confirm Deletion",
@@ -59,13 +68,21 @@ const handleDeleteAccount = () => {
     );
   };
   const handleSave = async () => {
-    if (!name.trim() && !phone.trim() && !address.trim()) {
-      Alert.alert(
-        "Empty Fields",
-        "Please fill at least one field before saving."
-      );
-      return;
-    }
+    if (
+  !name.trim() &&
+  !phone.trim() &&
+  !address1.trim() &&
+  !city.trim() &&
+  !state.trim() &&
+  !pin.trim()
+) {
+  Alert.alert(
+    "Empty Fields",
+    "Please fill at least one field before saving."
+  );
+  return;
+}
+
 
     const phoneRegex = /^[0-9]{10}$/;
     if (phone.trim() && !phoneRegex.test(phone.trim())) {
@@ -78,7 +95,16 @@ const handleDeleteAccount = () => {
 
     try {
       await updateUserName(name.trim());
-      await updateContactInfo(address.trim(), phone.trim());
+      await updateContactInfo(
+      {
+        address1,
+        city,
+        state,
+        pin,
+      },
+      phone.trim()
+    );
+
       await loadUserDoc(user!.id);
       setIsEditing(false);
       setIsSaved(true);
@@ -93,13 +119,6 @@ const handleDeleteAccount = () => {
       await signOutUser();
       router.replace("/(auth)/welcome");
       Alert.alert("Signed Out", "You have been signed out successfully.");
-    } catch (err) {
-      console.log("Error signing out:", err);
-    }
-  };
-  const handleSignIn = async () => {
-    try {
-      router.replace("/(auth)/welcome");
     } catch (err) {
       console.log("Error signing out:", err);
     }
@@ -133,30 +152,68 @@ const handleDeleteAccount = () => {
               value={name}
               onChangeText={setName}
               editable={isEditing}
+              placeholderTextColor={"#818181ff"}
             />
           </View>
 
           <View style={styles.field}>
             <Text style={styles.label}>Phone</Text>
             <TextInput
-              placeholder="+91 98765 43210"
+              placeholder="+91 XXXXX XXXXX"
               style={[styles.input, !isEditing && styles.disabledInput]}
               keyboardType="phone-pad"
               value={phone}
               onChangeText={setPhone}
               editable={isEditing}
+              placeholderTextColor={"#818181ff"}
             />
           </View>
-
           <View style={styles.field}>
-            <Text style={styles.label}>Address</Text>
+            <Text style={styles.label}>Address Line 1</Text>
             <TextInput
-              placeholder="Street, City, State, PIN"
-              style={[styles.textarea, !isEditing && styles.disabledInput]}
-              multiline
-              value={address}
-              onChangeText={setAddress}
+              placeholder="Door No, Street"
+              style={[styles.input, !isEditing && styles.disabledInput]}
+              keyboardType="name-phone-pad"
+              value={address1}
+              onChangeText={setAddress1}
               editable={isEditing}
+              placeholderTextColor={"#818181ff"}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>Address Line 2</Text>
+            <TextInput
+              placeholder="Area, City"
+              style={[styles.input, !isEditing && styles.disabledInput]}
+              keyboardType="name-phone-pad"
+              value={city}
+              onChangeText={setCity}
+              editable={isEditing}
+              placeholderTextColor={"#818181ff"}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>State</Text>
+            <TextInput
+              placeholder="State"
+              style={[styles.input, !isEditing && styles.disabledInput]}
+              keyboardType="name-phone-pad"
+              value={state}
+              onChangeText={setState}
+              editable={isEditing}
+              placeholderTextColor={"#818181ff"}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>PIN CODE</Text>
+            <TextInput
+              placeholder="Pin Code"
+              style={[styles.input, !isEditing && styles.disabledInput]}
+              keyboardType="phone-pad"
+              value={pin}
+              onChangeText={setPin}
+              editable={isEditing}
+              placeholderTextColor={"#818181ff"}
             />
           </View>
 
@@ -174,20 +231,13 @@ const handleDeleteAccount = () => {
               </Pressable>
             </View>
           ) : null}
-<Pressable style={styles.deleteButton} onPress={handleDeleteAccount}>
-            <Ionicons name="trash-outline" size={18} color="#fff" />
-            <Text style={styles.signOutText}>Delete Account</Text>
-          </Pressable>
-
-           <Pressable style={styles.signInButton} onPress={handleSignIn}> 
-            <Ionicons name="log-in-outline" size={18} color="#fff" />
-            <Text style={styles.signOutText}>Sign In</Text>
-          </Pressable>
-
           <Pressable style={styles.signOutButton} onPress={handleSignOut}>
             <Ionicons name="log-out-outline" size={18} color="#fff" />
             <Text style={styles.signOutText}>Sign Out</Text>
           </Pressable>
+          <Text style={styles.link} onPress={handleDeleteAccount }>
+            Delete Account
+          </Text>
         </View>
 
         {isSaved && (
@@ -260,6 +310,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 12,
     fontSize: 14,
+    color:"#000"
   },
   textarea: {
     backgroundColor: "#f8ffe6ff",
@@ -270,7 +321,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     minHeight: 88,
   },
-  disabledInput: { backgroundColor: "#f8ffe6ff", color: "#787f87" },
+  disabledInput: { backgroundColor: "#f8ffe6ff", color: "#000000ff" },
   actions: { marginTop: 12, flexDirection: "row", gap: 10 },
   primaryButton: {
     backgroundColor: "#ffb100",
@@ -297,19 +348,17 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
   },
-  signInButton: {
-    marginTop: 16,
-    backgroundColor: "#c0653fff",
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 12,
-    borderRadius: 10,
-  },
   signOutText: {
     color: "#fff",
     fontWeight: "700",
     marginLeft: 6,
+  },
+  link: {
+    color: '#ee8a42ff',
+    textDecorationLine: 'underline',
+    fontSize: 14,
+    marginTop:20,
+    marginLeft:110,
   },
   savedNote: {
     marginTop: 14,
